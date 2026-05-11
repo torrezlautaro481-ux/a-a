@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloraFlow | Premium Florist Management</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    
+    <!-- Libraries -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light-mode">
+    <!-- Session Loader -->
+    <div id="session-loader" class="session-loader">
+        <div class="loader-content">
+            <div class="logo-compact">
+                <i data-lucide="flower-2"></i>
+                <span>FloraFlow</span>
+            </div>
+            <div class="loader-bar"></div>
+            <p>Verificando sesión segura...</p>
+        </div>
+    </div>
+
+    <!-- Login Screen Split Layout -->
+    <div id="login-screen" class="login-split">
+        <div class="login-visual">
+            <div class="visual-content">
+                <div class="logo-white">
+                    <i data-lucide="flower-2"></i>
+                    <span>FloraFlow</span>
+                </div>
+                <h1>Cuidamos cada detalle de tu negocio floral.</h1>
+                <p>Gestión inteligente, inventario en tiempo real y análisis financiero en una sola plataforma.</p>
+            </div>
+            <div class="visual-overlay"></div>
+        </div>
+        <div class="login-form-container">
+            <div class="login-box">
+                <div class="login-header">
+                    <h2>Bienvenido de nuevo</h2>
+                    <p>Ingresa tus credenciales para acceder al panel.</p>
+                </div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label>Usuario o Email</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="login-username" required placeholder="admin, empleado o cajero">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="lock"></i>
+                            <input type="password" id="login-password" required placeholder="••••••••">
+                            <button type="button" id="toggle-password" class="toggle-btn">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="login-options">
+                        <label class="checkbox-container">
+                            <input type="checkbox" checked>
+                            <span class="checkmark"></span>
+                            Recordar sesión
+                        </label>
+                        <a href="#" class="forgot-link">¿Olvidaste tu contraseña?</a>
+                    </div>
+                    <div id="login-error" class="error-banner hidden">
+                        <i data-lucide="alert-circle"></i>
+                        <span>Usuario o contraseña incorrectos</span>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+                        <span id="btn-text">Iniciar Sesión</span>
+                        <div id="btn-loader" class="loader hidden"></div>
+                    </button>
+                </form>
+                <div class="login-footer">
+                    <p>© 2026 FloraFlow Systems. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container hidden" id="main-app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-compact">
+                    <i data-lucide="flower-2"></i>
+                    <span>FloraFlow</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <div class="nav-label">General</div>
+                <button class="nav-item active" data-section="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-section="inventory">
+                    <i data-lucide="package"></i>
+                    <span>Inventario</span>
+                </button>
+                <button class="nav-item" data-section="media">
+                    <i data-lucide="image"></i>
+                    <span>Galería</span>
+                </button>
+                <div class="nav-label">Administración</div>
+                <button class="nav-item" data-section="finances" id="nav-finances">
+                    <i data-lucide="wallet"></i>
+                    <span>Finanzas</span>
+                </button>
+                <button class="nav-item" data-section="users" id="nav-users">
+                    <i data-lucide="users"></i>
+                    <span>Usuarios</span>
+                </button>
+                <button class="nav-item" data-section="settings">
+                    <i data-lucide="settings"></i>
+                    <span>Configuración</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar-circle" id="user-avatar">AD</div>
+                    <div class="user-details">
+                        <h4 id="user-name">Administrador</h4>
+                        <span id="user-role">Dueño</span>
+                    </div>
+                    <button id="logout-btn" class="logout-icon">
+                        <i data-lucide="log-out"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-wrapper">
+            <header class="top-bar">
+                <div class="search-bar">
+                    <i data-lucide="search"></i>
+                    <input type="text" placeholder="Buscar productos, ventas, reportes...">
+                </div>
+                <div class="top-actions">
+                    <button class="action-btn"><i data-lucide="bell"></i><span class="badge"></span></button>
+                    <button class="action-btn" id="theme-toggle"><i data-lucide="moon" id="theme-icon"></i></button>
+                    <div class="divider"></div>
+                    <div class="current-date" id="current-date">11 de Mayo, 2026</div>
+                </div>
+            </header>
+
+            <div class="content-view">
+                <!-- Dashboard -->
+                <section id="dashboard" class="app-section">
+                    <div class="view-header">
+                        <div>
+                            <h1>Vista General</h1>
+                            <p>Bienvenido al panel de control de tu florería.</p>
+                        </div>
+                        <div class="header-btns">
+                            <button class="btn btn-secondary"><i data-lucide="download"></i> Exportar</button>
+                            <button class="btn btn-primary" id="open-add-modal"><i data-lucide="plus"></i> Nuevo Producto</button>
+                        </div>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <span>Ventas Hoy</span>
+                                <h2 id="dash-sales">$0</h2>
+                                <p class="trend up"><i data-lucide="trending-up"></i> +12% vs ayer</p>
+                            </div>
+                            <div class="metric-icon pink"><i data-lucide="shopping-cart"></i></div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <span>Productos</span>
+                                <h2 id="dash-products">0</h2>
+                                <p class="trend">Activos en tienda</p>
+                            </div>
+                            <div class="metric-icon green"><i data-lucide="flower"></i></div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <span>Stock Crítico</span>
+                                <h2 id="dash-low-stock">0</h2>
+                                <p class="trend down"><i data-lucide="alert-triangle"></i> Revisar ahora</p>
+                            </div>
+                            <div class="metric-icon orange"><i data-lucide="package"></i></div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <span>Pedidos</span>
+                                <h2>14</h2>
+                                <p class="trend up">6 entregados</p>
+                            </div>
+                            <div class="metric-icon violet"><i data-lucide="truck"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-charts">
+                        <div class="chart-card main-chart">
+                            <div class="chart-header">
+                                <h3>Rendimiento de Ventas</h3>
+                                <select class="select-sm"><option>Últimos 7 días</option></select>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="salesChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card side-list">
+                            <h3>Actividad Reciente</h3>
+                            <div class="activity-timeline" id="activity-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Inventory -->
+                <section id="inventory" class="app-section hidden">
+                    <div class="view-header">
+                        <h1>Inventario de Productos</h1>
+                        <div class="header-btns">
+                            <button class="btn btn-secondary"><i data-lucide="file-text"></i> Excel</button>
+                            <button class="btn btn-secondary"><i data-lucide="file"></i> PDF</button>
+                        </div>
+                    </div>
+                    <div class="inventory-controls">
+                        <div class="search-box">
+                            <i data-lucide="search"></i>
+                            <input type="text" placeholder="Filtrar por nombre o categoría..." id="inventory-search">
+                        </div>
+                        <div class="filter-btns">
+                            <button class="btn-tab active">Todos</button>
+                            <button class="btn-tab">Ramos</button>
+                            <button class="btn-tab">Plantas</button>
+                        </div>
+                    </div>
+                    <div class="inventory-grid" id="inventory-grid"></div>
+                </section>
+
+                <!-- Media -->
+                <section id="media" class="app-section hidden">
+                    <div class="view-header">
+                        <h1>Galería Multimedia</h1>
+                        <p>Catálogo visual de arreglos y flores.</p>
+                    </div>
+                    <div class="masonry-grid" id="pinterest-grid"></div>
+                </section>
+
+                <!-- Users Management -->
+                <section id="users" class="app-section hidden">
+                    <div class="view-header">
+                        <div>
+                            <h1>Gestión de Usuarios</h1>
+                            <p>Crea y administra las cuentas de tu equipo.</p>
+                        </div>
+                        <button class="btn btn-primary" id="open-user-modal"><i data-lucide="user-plus"></i> Nuevo Usuario</button>
+                    </div>
+                    <div class="finance-table-card">
+                        <table class="premium-table">
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>Nombre</th>
+                                    <th>Rol</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Finances -->
+                <section id="finances" class="app-section hidden">
+                    <div class="view-header">
+                        <h1>Gestión Financiera</h1>
+                        <div class="header-btns">
+                            <button class="btn btn-secondary" id="open-income-modal"><i data-lucide="plus"></i> Ingreso</button>
+                            <button class="btn btn-primary" id="open-expense-modal"><i data-lucide="minus"></i> Gasto</button>
+                        </div>
+                    </div>
+                    <div class="finance-overview">
+                        <div class="fin-card income">
+                            <span class="label">Ingresos Totales</span>
+                            <h2 id="fin-income">$0</h2>
+                            <div class="fin-progress"><div class="bar" style="width: 75%"></div></div>
+                        </div>
+                        <div class="fin-card expense">
+                            <span class="label">Gastos Totales</span>
+                            <h2 id="fin-expenses">$0</h2>
+                            <div class="fin-progress"><div class="bar" style="width: 30%"></div></div>
+                        </div>
+                        <div class="fin-card balance">
+                            <span class="label">Balance Neto</span>
+                            <h2 id="fin-balance">$0</h2>
+                            <div class="fin-progress"><div class="bar" style="width: 45%"></div></div>
+                        </div>
+                    </div>
+                    <div class="finance-table-card">
+                        <div class="card-header"><h3>Transacciones Recientes</h3></div>
+                        <table class="premium-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Concepto</th>
+                                    <th>Categoría</th>
+                                    <th>Monto</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="finance-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="product-modal" class="modal hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>Añadir Producto</h2>
+                <button class="close-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="product-form">
+                <div class="input-grid">
+                    <div class="input-field">
+                        <label>Nombre Comercial</label>
+                        <input type="text" id="p-name" required placeholder="Ej. Orquídea Luxury">
+                    </div>
+                    <div class="input-field">
+                        <label>Categoría</label>
+                        <select id="p-category">
+                            <option>Ramos</option>
+                            <option>Flores de Corte</option>
+                            <option>Plantas</option>
+                        </select>
+                    </div>
+                    <div class="input-field">
+                        <label>Stock Inicial</label>
+                        <input type="number" id="p-stock" value="0">
+                    </div>
+                    <div class="input-field">
+                        <label>Punto de Reorden</label>
+                        <input type="number" id="p-min-stock" value="5">
+                    </div>
+                    <div class="input-field">
+                        <label>Precio de Venta ($)</label>
+                        <input type="number" id="p-price" value="0" step="0.01">
+                    </div>
+                </div>
+                <div class="input-field full">
+                    <label>URL Imagen de Portada</label>
+                    <input type="url" id="p-image" placeholder="https://...">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary close-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="stock-modal" class="modal hidden">
+        <div class="modal-box small">
+            <div class="modal-header">
+                <h2>Ajuste de Stock</h2>
+                <button class="close-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="stock-adjust-ui">
+                <p id="stock-product-name" class="p-name-label">Nombre del Producto</p>
+                <div class="count-control">
+                    <button id="decrease-stock">-</button>
+                    <input type="number" id="stock-change-value" value="1">
+                    <button id="increase-stock">+</button>
+                </div>
+                <div class="adjust-actions">
+                    <button class="btn btn-danger" id="confirm-egreso">Salida</button>
+                    <button class="btn btn-success" id="confirm-ingreso">Entrada</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="finance-modal" class="modal hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="finance-modal-title">Transacción</h2>
+                <button class="close-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="finance-form">
+                <input type="hidden" id="f-type">
+                <div class="input-field">
+                    <label>Descripción / Concepto</label>
+                    <input type="text" id="f-concept" required placeholder="Ej. Venta de Ramos">
+                </div>
+                <div class="input-field">
+                    <label>Monto Total ($)</label>
+                    <input type="number" id="f-amount" required step="0.01">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary btn-full">Confirmar Registro</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="user-modal" class="modal hidden">
+        <div class="modal-box small">
+            <div class="modal-header">
+                <h2>Añadir Usuario</h2>
+                <button class="close-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="user-form">
+                <div class="input-field">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="u-name" required placeholder="Ej. Juan Pérez">
+                </div>
+                <div class="input-field">
+                    <label>Nombre de Usuario</label>
+                    <input type="text" id="u-username" required placeholder="ej. juanp">
+                </div>
+                <div class="input-field">
+                    <label>Contraseña</label>
+                    <input type="password" id="u-password" required placeholder="••••••••">
+                </div>
+                <div class="input-field">
+                    <label>Rol de Usuario</label>
+                    <select id="u-role">
+                        <option value="vendedor">Vendedor</option>
+                        <option value="cajero">Cajero</option>
+                        <option value="admin">Administrador</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary btn-full">Crear Usuario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
